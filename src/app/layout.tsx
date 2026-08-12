@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Noto_Sans } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
 import { ThemeProvider } from "@/components/theme-provider";
+import DashboardHeader from "@/components/DashboardHeader";
+import ClientLayoutGuard from "@/components/ClientLayoutGuard";
 
 const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
@@ -20,84 +20,12 @@ const notoSans = Noto_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("http://localhost:3001"),
   title: {
     template: "%s | Agence Amour",
-    default: "Agence Amour - Cameroon's representative of Agenzia Amore",
+    default: "Agence Amour - Staff Portal",
   },
-  description:
-    "Agence Amour is the best international dating agency connecting Cameroon and Europe. Official pre-registration portal for secure matchmaking between African and European singles.",
-  keywords: [
-    "International dating agency Cameroon",
-    "Dating agency Cameroon",
-    "International matchmaking",
-    "Cameroon dating agency",
-    "Europe Africa dating",
-    "Agence Amour",
-    "Agenzia Amore",
-    "international marriage agency",
-    "Cameroon matchmaking",
-    "pre-registration portal",
-    "verified dating",
-    "secure matchmaking",
-    "Africa Europe love",
-    "best dating agency Cameroon",
-    "international dating",
-    "Cameroon singles",
-    "European singles",
-    "cross-continental dating",
-    "serious relationships",
-    "marriage agency Cameroon",
-  ],
-  authors: [{ name: "Agence Amour" }],
-  creator: "Agence Amour",
-  publisher: "Agence Amour",
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  alternates: {
-    canonical: "https://agenceamour.com",
-    languages: {
-      en: "https://agenceamour.com/en",
-      fr: "https://agenceamour.com/fr",
-      it: "https://agenceamour.com/it",
-    },
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://agenceamour.com",
-    title: "Agence Amour - Best International Dating Agency Cameroon & Europe",
-    description:
-      "Agence Amour is the best international dating agency connecting Cameroon and Europe. Official pre-registration portal for secure matchmaking between African and European singles.",
-    siteName: "Agence Amour",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Agence Amour - Best International Dating Agency Cameroon & Europe",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Agence Amour - Best International Dating Agency Cameroon & Europe",
-    description:
-      "Agence Amour is the best international dating agency connecting Cameroon and Europe.",
-    images: ["/og-image.jpg"],
-  },
-  verification: {
-    google: "your-google-verification-code",
-  },
-  category: "Dating Agency",
+  description: "Administrative control panel for Agenzia Amore",
 };
 
 export default function RootLayout({
@@ -111,13 +39,22 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${playfairDisplay.variable} ${notoSans.variable} antialiased`}
     >
-      <body className="min-h-screen flex flex-col text-foreground font-sans">
-        <ThemeProvider>
-          <div className="max-w-7xl w-full flex flex-col min-h-screen">
-            <Header />
-            <main className="flex-1 py-8">{children}</main>
-            <Footer />
-          </div>
+      <body className="min-h-screen flex flex-col text-foreground font-sans bg-gray-50 dark:bg-[#0a0a0a]">
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <ClientLayoutGuard>
+            <DashboardHeader />
+            {/* 
+              ============ GLOBAL PADDING FIX ============ 
+              We put the padding here, applied to ALL pages.
+              `px-8` = 32px Left & Right.
+              `max-w-7xl` ensures it doesn't stretch infinitely on huge monitors.
+              `w-full` fills the rest.
+              ============================================
+            */}
+            <main className="w-full flex-1 flex flex-col max-w-7xl mx-auto px-8">
+              {children}
+            </main>
+          </ClientLayoutGuard>
         </ThemeProvider>
       </body>
     </html>

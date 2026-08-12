@@ -38,4 +38,5 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
+# Do NOT ignore next-env.d.ts! Vercel needs it to compile.
+# next-env.d.ts

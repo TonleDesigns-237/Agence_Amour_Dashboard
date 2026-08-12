@@ -1,11 +1,11 @@
 {
-  "name": "agence-amour",
+  "name": "agence-amour-dashboard",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3001",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 3001",
     "lint": "eslint"
   },
   "dependencies": {
@@ -16,27 +16,27 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.24.0",
+    "mongodb": "^7.5.0",
     "next": "16.2.10",
     "next-themes": "^0.4.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "react-icons": "^5.7.0",
     "shadcn": "^4.13.0",
     "simple-icons": "^16.26.0",
     "tailwind-merge": "^3.6.0",
     "tw-animate-css": "^1.4.0"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
+    "@tailwindcss/postcss": "^4.0.0-alpha.30",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "autoprefixer": "^10.4.19",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
-    "tailwindcss": "^4",
-    "typescript": "^5",
-    "@tailwindcss/postcss": "^4.0.0-alpha.30",
+    "postcss": "^8.4.38",
     "tailwindcss": "^4.0.0-alpha.30",
-    "autoprefixer": "^10.4.19",
-    "postcss": "^8.4.38"
+    "typescript": "^5"
   }
 }
