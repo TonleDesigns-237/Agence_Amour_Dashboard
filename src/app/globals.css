@@ -1,26 +1,549 @@
+/* ===== Tailwind v4 Imports ===== */
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@custom-variant dark (&:where(.dark, .dark *));
+/* ===== Theme Variables ===== */
+@theme {
+  /* ===== Brand Colors ===== */
+  --color-brand-red: rgb(212 27 43);
+  --color-brand-gold: rgb(245 200 66);
+
+  /* ===== Light Mode ===== */
+  --color-background: rgb(255, 255, 255);
+  --color-foreground: rgb(26 26 26);
+
+  --color-card: rgb(255 255 255);
+  --color-card-foreground: rgb(26 26 26);
+
+  --color-primary: rgb(212 27 43);
+  --color-primary-foreground: rgb(255 255 255);
+
+  --color-secondary: rgb(245 200 66);
+  --color-secondary-foreground: rgb(26 26 26);
+
+  --color-muted: rgb(245 245 245);
+  --color-muted-foreground: rgb(115 115 115);
+
+  --color-accent: rgb(212 27 43);
+  --color-accent-foreground: rgb(255 255 255);
+
+  --color-border: rgb(229 229 229);
+  --color-input: rgb(229 229 229);
+  --color-ring: rgb(212 27 43);
+
+  /* ===== Fonts ===== */
+  --font-sans: "Noto Sans", Arial, sans-serif;
+  --font-heading: "Playfair Display", Arial, sans-serif;
+
+  /* ===== Radius ===== */
+  --radius: 0.5rem;
+
+  /* ===== Shadows ===== */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.08);
+
+  /* ===== Gradients ===== */
+  --gradient-hero: linear-gradient(
+    135deg,
+    rgb(26 10 10) 0%,
+    rgb(45 10 10) 40%,
+    rgb(212 27 43) 100%
+  );
+  --gradient-red: linear-gradient(
+    135deg,
+    rgb(212 27 43) 40%,
+    rgb(245 200 66) 100%
+  );
+  --gradient-red2: linear-gradient(
+    135deg,
+    rgb(255, 223, 226) 0%,
+    rgb(245 200 66) 100%
+  );
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* ===== Dark Mode ===== */
+@layer base {
+  .dark {
+    --color-background: rgb(0, 0, 0);
+    --color-foreground: rgb(245 245 245);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --color-card: rgb(38 38 38);
+    --color-card-foreground: rgb(245 245 245);
+
+    --color-primary: rgb(230 53 69);
+    --color-primary-foreground: rgb(255 255 255);
+
+    --color-secondary: rgb(240 191 48);
+    --color-secondary-foreground: rgb(26 26 26);
+
+    --color-muted: rgb(0, 0, 0);
+    --color-muted-foreground: rgb(153 153 153);
+
+    --color-accent: rgb(230 53 69);
+    --color-accent-foreground: rgb(255 255 255);
+
+    --color-border: rgba(255 255 255 0.35);
+    --color-input: rgb(0, 0, 0);
+    --color-ring: rgb(230 53 69);
+
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.3);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ===== Base Styles ===== */
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+  }
+
+  ::selection {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+}
+
+/* ===== Component Classes ===== */
+@layer components {
+  /* ===== Buttons ===== */
+  .btn-primary {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius);
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+  .btn-primary:hover {
+    background-color: rgba(212, 27, 43, 0.9);
+  }
+
+  .btn-preregister {
+    background: var(--gradient-red);
+    color: rgb(255 255 255);
+    padding: 0.75rem 2rem;
+    border-radius: var(--radius);
+    font-weight: 700;
+    font-size: 0.875rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .btn-preregister:hover {
+    background: var(--gradient-red2);
+    color: rgb(212 27 43) !important;
+    transform: scale(1.05);
+  }
+
+  /* ===== Brand Text ===== */
+  .text-brand-red {
+    color: rgb(212 27 43);
+  }
+  .dark .text-brand-red {
+    color: rgb(230 53 69);
+  }
+
+  .text-brand-gold {
+    color: rgb(245 200 66);
+  }
+
+  .bg-brand-gradient {
+    background: var(--gradient-hero);
+  }
+
+  .bg-gold-gradient {
+    background: var(--gradient-gold);
+  }
+
+  /* ===== Hero Section ===== */
+  .hero-section {
+    background: linear-gradient(
+      135deg,
+      rgb(26 10 10) 0%,
+      rgb(45 10 10) 40%,
+      rgb(212 27 43) 100%
+    );
+    padding: 5rem 1.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-section::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse at 30% 50%,
+      rgba(212, 27, 43, 0.3) 0%,
+      transparent 60%
+    );
+    pointer-events: none;
+  }
+
+  .hero-title {
+    font-family: var(--font-heading);
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: rgb(255 255 255);
+    line-height: 1.2;
+    max-width: 800px;
+    margin: 0 auto 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-subtitle {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1.125rem;
+    max-width: 700px;
+    margin: 0 auto 2rem;
+    position: relative;
+    z-index: 1;
+    line-height: 1.7;
+  }
+
+  .hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 9999px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-badge span {
+    color: rgb(245 200 66);
+  }
+
+  /* ===== Section Title ===== */
+  .section-title {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-title-light {
+    color: rgb(255 255 255);
+  }
+
+  .section-title-dark {
+    color: rgb(26 26 26);
+  }
+
+  .section-subtitle {
+    text-align: center;
+    color: var(--color-muted-foreground);
+    font-size: 1rem;
+    max-width: 600px;
+    margin: 0 auto 3rem;
+    line-height: 1.7;
+  }
+
+  /* ===== Why Choose Us ===== */
+  .why-choose-us {
+    background: rgb(26 26 26);
+    padding: 4rem 1.5rem;
+  }
+
+  .why-choose-us .section-title {
+    color: rgb(255 255 255);
+  }
+
+  .why-choose-us .section-subtitle {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* ===== Feature Card (Premium Style) ===== */
+  .feature-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.75rem;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(4px);
+  }
+
+  .feature-card:hover {
+    border-color: rgba(245, 200, 66, 0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .feature-card .feature-number {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: rgb(245 200 66);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-family: var(--font-mono);
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .feature-card h3 {
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: rgb(255 255 255);
+    margin-bottom: 0.75rem;
+  }
+
+  .feature-card p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+
+  /* ===== Dark Mode Overrides ===== */
+  .dark .section-title-dark {
+    color: rgb(255 255 255);
+  }
+
+  .dark .why-choose-us {
+    background: rgb(15 15 15);
+  }
+
+  /* ===== Responsive ===== */
+  @media (min-width: 768px) {
+    .hero-title {
+      font-size: 3.5rem;
+    }
+
+    .section-title {
+      font-size: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-title {
+      font-size: 4rem;
+    }
+  }
+
+  /* ===== Hero Section ===== */
+  .hero-section {
+    background: linear-gradient(
+      135deg,
+      rgb(26 10 10) 0%,
+      rgb(45 10 10) 40%,
+      rgb(212 27 43) 100%
+    );
+    padding: 5rem 1.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-section::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse at 30% 50%,
+      rgba(212, 27, 43, 0.3) 0%,
+      transparent 60%
+    );
+    pointer-events: none;
+  }
+
+  .hero-title {
+    font-family: var(--font-heading);
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: rgb(255 255 255);
+    line-height: 1.2;
+    max-width: 800px;
+    margin: 0 auto 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-subtitle {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1.125rem;
+    max-width: 700px;
+    margin: 0 auto 2rem;
+    position: relative;
+    z-index: 1;
+    line-height: 1.7;
+  }
+
+  .hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 9999px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-badge span {
+    color: rgb(245 200 66);
+  }
+
+  /* ===== Section Title ===== */
+  .section-title {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-title-light {
+    color: rgb(255 255 255);
+  }
+
+  .section-title-dark {
+    color: rgb(26 26 26);
+  }
+
+  .section-subtitle {
+    text-align: center;
+    color: var(--color-muted-foreground);
+    font-size: 1rem;
+    max-width: 600px;
+    margin: 0 auto 3rem;
+    line-height: 1.7;
+  }
+
+  /* ===== Why Choose Us ===== */
+  .why-choose-us {
+    background: rgb(26 26 26);
+    padding: 4rem 1.5rem;
+  }
+
+  .why-choose-us .section-title {
+    color: rgb(255 255 255);
+  }
+
+  .why-choose-us .section-subtitle {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* ===== Feature Card (Premium Style) ===== */
+  .feature-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.75rem;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(4px);
+  }
+
+  .feature-card:hover {
+    border-color: rgba(245, 200, 66, 0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .feature-card .feature-number {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: rgb(245 200 66);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-family: var(--font-mono);
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .feature-card h3 {
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: rgb(255 255 255);
+    margin-bottom: 0.75rem;
+  }
+
+  .feature-card p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+
+  /* ===== Dark Mode Overrides ===== */
+  .dark .section-title-dark {
+    color: rgb(255 255 255);
+  }
+
+  .dark .why-choose-us {
+    background: rgb(15 15 15);
+  }
+
+  /* ===== Responsive ===== */
+  @media (min-width: 768px) {
+    .hero-title {
+      font-size: 3.5rem;
+    }
+
+    .section-title {
+      font-size: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-title {
+      font-size: 4rem;
+    }
+  }
 }

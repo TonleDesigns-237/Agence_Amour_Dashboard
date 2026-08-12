@@ -1,65 +1,139 @@
-import Image from "next/image";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
-export default function Home() {
+export const metadata: Metadata = {
+  title: "Agence Amour - Best International Dating Agency Cameroon & Europe",
+  description:
+    "Agence Amour is the best international dating agency connecting Cameroon and Europe. Official pre-registration portal for secure matchmaking.",
+  keywords: [
+    "International dating agency Cameroon",
+    "Dating agency Cameroon",
+    "Agence Amour",
+    "Cameroon matchmaking",
+    "Europe Africa dating",
+  ],
+  openGraph: {
+    title: "Agence Amour - Best International Dating Agency Cameroon & Europe",
+    description:
+      "Agence Amour is the best international dating agency connecting Cameroon and Europe.",
+    url: "https://love-agency.com",
+  },
+  alternates: {
+    canonical: "https://love-agency.com",
+  },
+};
+
+const reasons = [
+  {
+    number: "01",
+    title: "Verified Global Singles",
+    description:
+      "We support authentic connections between African and European singles of all genders, verifying respect, life projects, and moral intent.",
+  },
+  {
+    number: "02",
+    title: "Visa & Language Coaching",
+    description:
+      "We provide language learning advice, video-meet assistance, and essential preparation for consular visas and marital paperwork.",
+  },
+  {
+    number: "03",
+    title: "Privacy and Confidentiality",
+    description:
+      "Private telephone numbers, messaging coordinates, and addresses are secured unless both parties mutually decide to reveal them.",
+  },
+  {
+    number: "04",
+    title: "Success-Oriented Marriage",
+    description:
+      "No virtual simulations, chatbot schemes, or pay-per-minute screens. We are dedicated to realistic and highly professional marital outcomes.",
+  },
+];
+
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div>
+      {/* ===== HERO SECTION ===== */}
+      <section className="hero-section">
+        <div className="max-w-4xl mx-auto">
+          {/* Official Badge */}
+          <div className="hero-badge">
+            <span>✦</span> OFFICIAL INFORMATION - CAMEROON <span>✦</span>
+          </div>
+
+          <h1 className="hero-title">
+            We are the bridge of love between Africa and Europe
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+          <p className="hero-subtitle">
+            Your premium, verified matchmaking platform. Agence Amour is the
+            exclusive partner of 'Agenzia Amore' in Cameroon. This site is the
+            official pre-registration portal for secure matchmaking and
+            contacts.
           </p>
+
+          <div className="hero-buttons">
+            <Button asChild size="lg" className="btn-preregister">
+              <Link href="/signup">Register at Agency</Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="border-white/30 text-white hover:bg-white/10 hover:text-white"
+            >
+              <Link href="/contact">Free Request Consulting</Link>
+            </Button>
+          </div>
+
+          {/* Trust Badges */}
+          <div className="flex flex-wrap justify-center gap-6 mt-12 text-white/80 text-sm">
+            <span className="flex items-center gap-2">
+              <span className="text-brand-gold">✓</span> 100% Verified Members
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="text-brand-gold">✓</span> Real Face-to-Face Dates
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="text-brand-gold">✓</span> Personal Matchmakers
+            </span>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* ===== WHY CHOOSE US ===== */}
+      <section className="why-choose-us">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-12">
+            <span className="text-xs uppercase tracking-[0.25em] text-brand-gold font-mono font-bold">
+              TRUST &amp; SECURITY
+            </span>
+            <h2 className="section-title section-title-light">
+              Why Choose Agence Amour?
+            </h2>
+            <p className="section-subtitle">
+              We are the exclusive official representative in Cameroon and the
+              official pre-registration portal of the international network of
+              Agenzia Amore. Though we are a newly established local agency, our
+              team operates with outstanding professionalism and experience to
+              guide your pre-enrollment safely to reach them.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {reasons.map((reason) => (
+              <div key={reason.number} className="feature-card">
+                <span className="feature-number">
+                  {reason.number} // MATCHMAKER APPROVED
+                </span>
+                <h3>{reason.title}</h3>
+                <p>{reason.description}</p>
+              </div>
+            ))}
+          </div>
         </div>
-      </main>
+      </section>
     </div>
   );
 }
