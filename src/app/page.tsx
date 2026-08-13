@@ -22,10 +22,10 @@ export default function DashboardPage() {
     const token =
       sessionStorage.getItem("accessToken") ||
       localStorage.getItem("accessToken");
-    if (!token) {
-      router.replace("/login");
-      return;
-    }
+    // if (!token) {
+    //   router.replace("/login");
+    //   return;
+    // }
 
     const apiBaseUrl =
       process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
