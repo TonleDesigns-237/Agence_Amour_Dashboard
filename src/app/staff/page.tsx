@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldAlert, Plus, Pencil, Trash2, X, Lock } from "lucide-react";
+import { API_URL } from "@/lib/api";
 
 interface StaffMember {
   _id: string;
@@ -20,7 +21,6 @@ export default function StaffPage() {
   const [unauthorized, setUnauthorized] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     username: "",
@@ -39,20 +39,17 @@ export default function StaffPage() {
     if (!token) return;
 
     try {
-      const res = await fetch("http://localhost:4000/api/staff", {
+      const res = await fetch(`${API_URL}/api/staff`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-
       if (res.status === 403 || res.status === 401) {
         setUnauthorized(true);
         setLoading(false);
         return;
       }
-
       if (res.ok) {
         const data = await res.json();
         setStaff(data);
-
         const currentUserStorage =
           sessionStorage.getItem("user") || localStorage.getItem("user");
         if (currentUserStorage) {
@@ -60,9 +57,7 @@ export default function StaffPage() {
           const myUser = data.find(
             (s: StaffMember) => s.username === parsed.username,
           );
-          if (myUser) {
-            setMyClearance(myUser.clearanceLevel);
-          }
+          if (myUser) setMyClearance(myUser.clearanceLevel);
         }
       } else {
         setError("Failed to load staff list.");
@@ -78,7 +73,6 @@ export default function StaffPage() {
   useEffect(() => {
     fetchStaff();
   }, []);
-
   const isRestricted = myClearance === 3;
 
   async function handleSubmit(e: React.FormEvent) {
@@ -105,10 +99,9 @@ export default function StaffPage() {
 
     try {
       const url = editingId
-        ? `http://localhost:4000/api/staff/${editingId}`
-        : "http://localhost:4000/api/staff";
+        ? `${API_URL}/api/staff/${editingId}`
+        : `${API_URL}/api/staff`;
       const method = editingId ? "PUT" : "POST";
-
       const res = await fetch(url, {
         method,
         headers: {
@@ -169,15 +162,13 @@ export default function StaffPage() {
     if (!token) return;
 
     try {
-      const res = await fetch(`http://localhost:4000/api/staff/${id}`, {
+      const res = await fetch(`${API_URL}/api/staff/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-
       if (res.ok) {
         setStaff((prev) => prev.filter((s) => s._id !== id));
         alert(`User "${targetUsername}" deleted.`);
-
         const currentUser =
           sessionStorage.getItem("user") || localStorage.getItem("user");
         if (currentUser) {
@@ -234,7 +225,6 @@ export default function StaffPage() {
         Loading staff panel...
       </div>
     );
-
   if (unauthorized) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -251,7 +241,6 @@ export default function StaffPage() {
       </div>
     );
   }
-
   if (error) {
     return (
       <div className="py-12 text-center text-red-600 dark:text-red-400">

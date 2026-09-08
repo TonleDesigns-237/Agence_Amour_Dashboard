@@ -12,6 +12,7 @@ import {
   ShieldAlert,
   X,
 } from "lucide-react";
+import { API_URL } from "@/lib/api";
 
 interface Contact {
   _id: string;
@@ -41,7 +42,7 @@ export default function DashboardContactsPage() {
       return;
     }
 
-    fetch("http://localhost:4000/api/contacts", {
+    fetch(`${API_URL}/api/contacts`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then(async (res) => {
@@ -75,7 +76,7 @@ export default function DashboardContactsPage() {
       localStorage.getItem("accessToken") ||
       sessionStorage.getItem("accessToken");
     try {
-      await fetch(`http://localhost:4000/api/contacts/${id}/read`, {
+      await fetch(`${API_URL}/api/contacts/${id}/read`, {
         method: "PUT",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -101,18 +102,16 @@ export default function DashboardContactsPage() {
   if (unauthorized) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
-        {" "}
         <div className="max-w-md bg-white dark:bg-white/5 border border-red-200 dark:border-red-900/30 rounded-xl p-8 shadow-sm">
-          {" "}
-          <ShieldAlert className="h-12 w-12 text-red-500 mx-auto mb-4" />{" "}
+          <ShieldAlert className="h-12 w-12 text-red-500 mx-auto mb-4" />
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
             Access Denied
-          </h2>{" "}
+          </h2>
           <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">
             Only Level 2 (Manager) or Level 1 (Admin) roles can view contact
             messages.
-          </p>{" "}
-        </div>{" "}
+          </p>
+        </div>
       </div>
     );
   }
@@ -169,12 +168,11 @@ export default function DashboardContactsPage() {
                     <h3 className="font-medium text-gray-900 dark:text-white truncate">
                       {contact.name}
                     </h3>
-                    {contact.status === "unread" && (
+                    {contact.status === "unread" ? (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#d41b2b]/10 text-[#d41b2b] border border-[#d41b2b]/20">
                         <AlertCircle className="h-3 w-3" /> New
                       </span>
-                    )}
-                    {contact.status === "read" && (
+                    ) : (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800">
                         <CheckCircle className="h-3 w-3" /> Read
                       </span>

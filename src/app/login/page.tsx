@@ -1,15 +1,13 @@
 "use client";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { Heart, User, Lock } from "lucide-react";
+import { API_URL } from "@/lib/api";
 
 export default function LoginPage() {
-  // 1. FIXED: BOTH fields start empty. No default "admin".
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  // 2. FIXED: useLayoutEffect prevents the "black screen/flash" before the redirect happens.
   const usernameRef = useRef<HTMLInputElement>(null);
 
   useLayoutEffect(() => {
@@ -21,7 +19,6 @@ export default function LoginPage() {
     }
   }, []);
 
-  // Auto-focus the username input when the page is ready
   useEffect(() => {
     if (usernameRef.current) {
       usernameRef.current.focus();
@@ -34,8 +31,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-      const res = await fetch(`${apiUrl}/api/auth/login`, {
+      const res = await fetch(`${API_URL}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -53,13 +49,11 @@ export default function LoginPage() {
       if (data.accessToken) {
         localStorage.setItem("accessToken", data.accessToken);
         sessionStorage.setItem("accessToken", data.accessToken);
-
         const userData = JSON.stringify({
           username: data.username || username,
         });
         localStorage.setItem("user", userData);
         sessionStorage.setItem("user", userData);
-
         window.location.href = "/";
       } else {
         setError("Server did not return an access token.");
@@ -171,7 +165,6 @@ export default function LoginPage() {
               )}
             </button>
           </form>
-
           <div className="mt-4 sm:mt-6 text-center">
             <p className="text-[10px] sm:text-xs text-gray-500 dark:text-white/30 leading-relaxed">
               Secure staff access only.

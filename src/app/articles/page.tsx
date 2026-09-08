@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2, Eye, Edit } from "lucide-react";
+import { API_URL } from "@/lib/api";
 
 interface Article {
   _id: string;
@@ -30,7 +31,7 @@ export default function ArticlesPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:4000/api/articles", {
+      const res = await fetch(`${API_URL}/api/articles`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -64,7 +65,7 @@ export default function ArticlesPage() {
       sessionStorage.getItem("accessToken") ||
       localStorage.getItem("accessToken");
     try {
-      const res = await fetch(`http://localhost:4000/api/articles/${id}`, {
+      const res = await fetch(`${API_URL}/api/articles/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -85,8 +86,7 @@ export default function ArticlesPage() {
   if (error)
     return (
       <div className="py-12 text-center text-red-600 dark:text-red-400">
-        {" "}
-        <p>{error}</p>{" "}
+        <p>{error}</p>
         <button
           onClick={() => {
             setLoading(true);
@@ -96,7 +96,7 @@ export default function ArticlesPage() {
           className="mt-4 px-4 py-2 bg-[#d41b2b] hover:bg-[#b0101e] text-white rounded-lg transition"
         >
           Try Again
-        </button>{" "}
+        </button>
       </div>
     );
 

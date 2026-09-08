@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Download, Upload, CheckCircle2, AlertCircle } from "lucide-react";
+import { API_URL } from "@/lib/api";
 
 export default function BackupsPage() {
   const [isExporting, setIsExporting] = useState(false);
@@ -19,14 +20,11 @@ export default function BackupsPage() {
     setIsExporting(true);
     setStatus(null);
     const token = getToken();
-
     try {
-      const res = await fetch("http://localhost:4000/api/backup/export", {
+      const res = await fetch(`${API_URL}/api/backup/export`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-
       if (!res.ok) throw new Error("Export request failed");
-
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -35,7 +33,6 @@ export default function BackupsPage() {
       document.body.appendChild(a);
       a.click();
       a.remove();
-
       setStatus({
         type: "success",
         message: "Database compiled and downloaded successfully!",
@@ -54,17 +51,14 @@ export default function BackupsPage() {
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     setIsImporting(true);
     setStatus(null);
     const token = getToken();
-
     const reader = new FileReader();
     reader.onload = async (event) => {
       try {
         const backupData = JSON.parse(event.target?.result as string);
-
-        const res = await fetch("http://localhost:4000/api/backup/import", {
+        const res = await fetch(`${API_URL}/api/backup/import`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -72,9 +66,7 @@ export default function BackupsPage() {
           },
           body: JSON.stringify(backupData),
         });
-
         const result = await res.json();
-
         if (res.ok) {
           setStatus({
             type: "success",
@@ -113,11 +105,7 @@ export default function BackupsPage() {
 
       {status && (
         <div
-          className={`mb-6 p-4 rounded-lg border flex items-start gap-3 ${
-            status.type === "success"
-              ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-400"
-              : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-600 dark:text-red-400"
-          }`}
+          className={`mb-6 p-4 rounded-lg border flex items-start gap-3 ${status.type === "success" ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-400" : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-600 dark:text-red-400"}`}
         >
           <div className="mt-0.5">
             {status.type === "success" ? (
@@ -131,7 +119,6 @@ export default function BackupsPage() {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {/* Export Column */}
         <div className="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl p-8 shadow-sm flex flex-col">
           <div className="mb-4 flex items-center gap-3">
             <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-600 dark:text-blue-400">
@@ -153,8 +140,6 @@ export default function BackupsPage() {
             {isExporting ? "Compiling Backup..." : "Export JSON Backup"}
           </button>
         </div>
-
-        {/* Import Column */}
         <div className="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl p-8 shadow-sm flex flex-col">
           <div className="mb-4 flex items-center gap-3">
             <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg text-purple-600 dark:text-purple-400">

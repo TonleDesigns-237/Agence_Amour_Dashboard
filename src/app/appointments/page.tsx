@@ -3,10 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Calendar, Plus, Trash2, Clock, ShieldAlert } from "lucide-react";
+import { API_URL } from "@/lib/api";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
-
-// TypeScript interface for appointment objects
 interface Appointment {
   _id: string;
   name: string;
@@ -30,9 +28,6 @@ export default function AppointmentsPage() {
   const [unauthorized, setUnauthorized] = useState(false);
   const router = useRouter();
 
-  // ==========================================
-  // 1. FETCH FUNCTION (DEFINED OUTSIDE THE EFFECT)
-  // ==========================================
   async function fetchAppointments() {
     const token =
       localStorage.getItem("accessToken") ||
@@ -46,7 +41,6 @@ export default function AppointmentsPage() {
       const res = await fetch(`${API_URL}/api/appointments`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-
       if (res.status === 403) {
         setUnauthorized(true);
         setLoading(false);
@@ -66,22 +60,15 @@ export default function AppointmentsPage() {
     }
   }
 
-  // ==========================================
-  // 2. USE EFFECT (CALLS FETCH)
-  // ==========================================
   useEffect(() => {
     fetchAppointments();
   }, []);
 
-  // ==========================================
-  // 3. CREATE APPOINTMENT
-  // ==========================================
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     const token =
       localStorage.getItem("accessToken") ||
       sessionStorage.getItem("accessToken");
-
     const res = await fetch(`${API_URL}/api/appointments`, {
       method: "POST",
       headers: {
@@ -102,39 +89,30 @@ export default function AppointmentsPage() {
       setDate("");
       setTime("10:00");
       setNotes("");
-      await fetchAppointments(); // Refresh list after creation
+      await fetchAppointments();
     } else {
       alert("Failed to create appointment.");
     }
   }
 
-  // ==========================================
-  // 4. DELETE APPOINTMENT
-  // ==========================================
   async function handleDelete(id: string) {
     if (!confirm("Are you sure you want to delete this appointment?")) return;
     const token =
       localStorage.getItem("accessToken") ||
       sessionStorage.getItem("accessToken");
-
     await fetch(`${API_URL}/api/appointments/${id}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` },
     });
-
-    await fetchAppointments(); // Refresh list after deletion
+    await fetchAppointments();
   }
 
-  // ==========================================
-  // 5. RENDER LOGIC
-  // ==========================================
   if (loading)
     return (
       <div className="py-12 text-center text-gray-500 dark:text-gray-400">
         Loading appointments...
       </div>
     );
-
   if (unauthorized) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -167,12 +145,10 @@ export default function AppointmentsPage() {
           onClick={() => setShowForm(!showForm)}
           className="btn-preregister px-4 py-2 rounded flex items-center gap-2 bg-[#d41b2b] hover:bg-[#b0101e] transition text-white font-semibold shadow-sm text-sm"
         >
-          <Plus className="h-4 w-4" />
-          {showForm ? "Cancel" : "New Appointment"}
+          <Plus className="h-4 w-4" /> {showForm ? "Cancel" : "New Appointment"}
         </button>
       </div>
 
-      {/* Create Form - Branded Styling */}
       {showForm && (
         <form
           onSubmit={handleCreate}
@@ -234,7 +210,6 @@ export default function AppointmentsPage() {
         </form>
       )}
 
-      {/* Data Table - Branded Styling */}
       <div className="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl overflow-hidden shadow-sm">
         <table className="w-full border-collapse">
           <thead className="bg-gray-50 dark:bg-white/5">
@@ -289,13 +264,7 @@ export default function AppointmentsPage() {
                   </td>
                   <td className="p-4">
                     <span
-                      className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide ${
-                        apt.status === "scheduled"
-                          ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800"
-                          : apt.status === "completed"
-                            ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800"
-                            : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800"
-                      }`}
+                      className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide ${apt.status === "scheduled" ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800" : apt.status === "completed" ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800" : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800"}`}
                     >
                       {apt.status}
                     </span>

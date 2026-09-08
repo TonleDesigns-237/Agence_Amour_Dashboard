@@ -13,6 +13,7 @@ import {
   X,
   Save,
 } from "lucide-react";
+import { API_URL } from "@/lib/api";
 
 interface Registration {
   _id: string;
@@ -55,7 +56,7 @@ export default function DashboardRegistrationsPage() {
       return;
     }
 
-    fetch("http://localhost:4000/api/registrations", {
+    fetch(`${API_URL}/api/registrations`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then(async (res) => {
@@ -87,7 +88,6 @@ export default function DashboardRegistrationsPage() {
   const handleUpdateRegistration = async () => {
     if (!selectedReg) return;
     setIsSaving(true);
-
     const updatedRegistration = { ...selectedReg };
     const token =
       localStorage.getItem("accessToken") ||
@@ -95,7 +95,7 @@ export default function DashboardRegistrationsPage() {
 
     try {
       const res = await fetch(
-        `http://localhost:4000/api/registrations/${updatedRegistration._id}`,
+        `${API_URL}/api/registrations/${updatedRegistration._id}`,
         {
           method: "PUT",
           headers: {
@@ -134,18 +134,16 @@ export default function DashboardRegistrationsPage() {
   if (unauthorized) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
-        {" "}
         <div className="max-w-md bg-white dark:bg-white/5 border border-red-200 dark:border-red-900/30 rounded-xl p-8 shadow-sm">
-          {" "}
-          <ShieldAlert className="h-12 w-12 text-red-500 mx-auto mb-4" />{" "}
+          <ShieldAlert className="h-12 w-12 text-red-500 mx-auto mb-4" />
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
             Access Denied
-          </h2>{" "}
+          </h2>
           <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">
             Only Level 2 (Manager) or Level 1 (Admin) roles can view
             registrations.
-          </p>{" "}
-        </div>{" "}
+          </p>
+        </div>
       </div>
     );
   }
@@ -314,21 +312,21 @@ export default function DashboardRegistrationsPage() {
                   Files:
                 </span>
                 <a
-                  href={`http://localhost:4000${selectedReg.passportPhoto}`}
+                  href={`${API_URL}${selectedReg.passportPhoto}`}
                   target="_blank"
                   className="text-[#d41b2b] hover:underline block"
                 >
                   View Passport
                 </a>
                 <a
-                  href={`http://localhost:4000${selectedReg.bodyPhoto}`}
+                  href={`${API_URL}${selectedReg.bodyPhoto}`}
                   target="_blank"
                   className="text-[#d41b2b] hover:underline block"
                 >
                   View Body Photo
                 </a>
                 <a
-                  href={`http://localhost:4000${selectedReg.cv}`}
+                  href={`${API_URL}${selectedReg.cv}`}
                   target="_blank"
                   className="text-[#d41b2b] hover:underline block"
                 >

@@ -3,13 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, PlusCircle } from "lucide-react";
+import { API_URL } from "@/lib/api";
 
 export default function NewArticlePage() {
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [body, setBody] = useState("");
-
-  // --- Category State ---
   const [availableCategories, setAvailableCategories] = useState<string[]>([
     "Matchmaking",
     "Dating Advice",
@@ -17,25 +16,19 @@ export default function NewArticlePage() {
   ]);
   const [category, setCategory] = useState("Matchmaking");
   const [newCategoryInput, setNewCategoryInput] = useState("");
-
   const [status, setStatus] = useState("draft");
   const [thumbnail, setThumbnail] = useState<File | null>(null);
   const [video, setVideo] = useState<File | null>(null);
-
-  // --- Date & Time Scheduler ---
   const [scheduledAt, setScheduledAt] = useState<string>("");
-
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
-  // Logic to add a new category on the fly
   const handleAddCategory = () => {
     const trimmed = newCategoryInput.trim();
     if (!trimmed) return;
-    if (!availableCategories.includes(trimmed)) {
+    if (!availableCategories.includes(trimmed))
       setAvailableCategories((prev) => [...prev, trimmed]);
-    }
     setCategory(trimmed);
     setNewCategoryInput("");
   };
@@ -60,21 +53,13 @@ export default function NewArticlePage() {
     formData.append("summary", summary || body.substring(0, 150));
     formData.append("category", category);
     formData.append("status", status);
-
-    if (scheduledAt) {
+    if (scheduledAt)
       formData.append("scheduledAt", new Date(scheduledAt).toISOString());
-    }
-
-    if (thumbnail) {
-      formData.append("thumbnail", thumbnail);
-    }
-
-    if (video) {
-      formData.append("media", video);
-    }
+    if (thumbnail) formData.append("thumbnail", thumbnail);
+    if (video) formData.append("media", video);
 
     try {
-      const res = await fetch("http://localhost:4000/api/articles", {
+      const res = await fetch(`${API_URL}/api/articles`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: formData,
@@ -88,9 +73,7 @@ export default function NewArticlePage() {
       }
     } catch (err) {
       console.error("Submission error:", err);
-      setError(
-        "Network error. Please verify your Express API is running on Port 4000.",
-      );
+      setError("Network error. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -102,8 +85,7 @@ export default function NewArticlePage() {
         onClick={() => router.push("/articles")}
         className="flex items-center gap-2 text-sm text-gray-400 hover:text-white mb-6 transition"
       >
-        <ArrowLeft className="h-4 w-4" />
-        Back to articles
+        <ArrowLeft className="h-4 w-4" /> Back to articles
       </button>
 
       <div className="mb-8">
@@ -123,6 +105,7 @@ export default function NewArticlePage() {
         onSubmit={handleSubmit}
         className="space-y-6 bg-white/5 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl p-6"
       >
+        {/* Fields are exactly as before but with correct API_URL */}
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
             Article Title
@@ -135,7 +118,6 @@ export default function NewArticlePage() {
             required
           />
         </div>
-
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
             Brief Summary (SEO Description)
@@ -147,7 +129,6 @@ export default function NewArticlePage() {
             className="w-full bg-gray-950 border border-gray-800 focus:border-amber-500 text-white p-3 rounded-lg outline-none transition text-sm"
           />
         </div>
-
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
             Article Body (Markdown or Rich Text)
@@ -160,9 +141,7 @@ export default function NewArticlePage() {
           />
         </div>
 
-        {/* --- ALIGNED 3-COLUMN GRID --- */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* COLUMN 1: Category with Add New feature below it */}
           <div className="flex flex-col gap-2">
             <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
               Category
@@ -178,8 +157,6 @@ export default function NewArticlePage() {
                 </option>
               ))}
             </select>
-
-            {/* New Category Input aligned directly underneath the dropdown */}
             <div className="flex gap-2 mt-1">
               <input
                 type="text"
@@ -191,8 +168,7 @@ export default function NewArticlePage() {
               <button
                 type="button"
                 onClick={handleAddCategory}
-                /* HARMONIZED: Now uses the exact same styling as the Create Article button */
-                className="btn-preregister px-4 py-3 rounded-lg transition shadow-lg bg-[#d41b2b] hover:bg-[#b0101e] text-white flex-shrink-0"
+                className="btn-preregister px-4 py-3 rounded-lg transition shadow-lg bg-[#d41b2b] hover:bg-[#b0101e] text-white shrink-0"
                 title="Add Category"
               >
                 <PlusCircle className="h-4 w-4" />
@@ -200,7 +176,6 @@ export default function NewArticlePage() {
             </div>
           </div>
 
-          {/* COLUMN 2: Publish Status */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
               Publish Status
@@ -215,7 +190,6 @@ export default function NewArticlePage() {
             </select>
           </div>
 
-          {/* COLUMN 3: Schedule Date (Handles Date AND Hour) */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
               Schedule Publish (Date & Time)
@@ -229,7 +203,6 @@ export default function NewArticlePage() {
           </div>
         </div>
 
-        {/* 2-Column Grid for Files */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
@@ -244,8 +217,6 @@ export default function NewArticlePage() {
               />
             </div>
           </div>
-
-          {/* Video WebM Uploader */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
               Video Media (.webm)
