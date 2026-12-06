@@ -1,9 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ShieldAlert, Plus, Pencil, Trash2, X, Lock } from "lucide-react";
 import { API_URL } from "@/lib/api";
+
+const ALL_PAGES = [
+  { key: "home", label: "Dashboard Home" },
+  { key: "articles", label: "Articles" },
+  { key: "backups", label: "Backups" },
+  { key: "inbox", label: "Inbox" },
+  { key: "registrations", label: "Registrations" },
+  { key: "appointments", label: "Appointments" },
+];
 
 interface StaffMember {
   _id: string;
@@ -20,14 +28,13 @@ export default function StaffPage() {
   const [loading, setLoading] = useState(true);
   const [unauthorized, setUnauthorized] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     username: "",
     email: "",
     password: "",
-    clearanceLevel: 1,
-    permissions: "",
+    clearanceLevel: 1 as 1 | 2 | 3,
+    permissions: [] as string[],
   });
 
   const getToken = () =>
@@ -37,7 +44,6 @@ export default function StaffPage() {
   async function fetchStaff() {
     const token = getToken();
     if (!token) return;
-
     try {
       const res = await fetch(`${API_URL}/api/staff`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -50,14 +56,14 @@ export default function StaffPage() {
       if (res.ok) {
         const data = await res.json();
         setStaff(data);
-        const currentUserStorage =
+        const currentUser =
           sessionStorage.getItem("user") || localStorage.getItem("user");
-        if (currentUserStorage) {
-          const parsed = JSON.parse(currentUserStorage);
-          const myUser = data.find(
+        if (currentUser) {
+          const parsed = JSON.parse(currentUser);
+          const me = data.find(
             (s: StaffMember) => s.username === parsed.username,
           );
-          if (myUser) setMyClearance(myUser.clearanceLevel);
+          if (me) setMyClearance(me.clearanceLevel);
         }
       } else {
         setError("Failed to load staff list.");
@@ -73,7 +79,28 @@ export default function StaffPage() {
   useEffect(() => {
     fetchStaff();
   }, []);
+
   const isRestricted = myClearance === 3;
+
+  const resetForm = () => {
+    setEditingId(null);
+    setFormData({
+      username: "",
+      email: "",
+      password: "",
+      clearanceLevel: 2,
+      permissions: [],
+    });
+  };
+
+  const togglePermission = (key: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      permissions: prev.permissions.includes(key)
+        ? prev.permissions.filter((p) => p !== key)
+        : [...prev.permissions, key],
+    }));
+  };
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -85,17 +112,14 @@ export default function StaffPage() {
     const token = getToken();
     if (!token) return;
 
-    const permissionsArray = formData.permissions
-      .split(",")
-      .map((p) => p.trim())
-      .filter((p) => p);
-    const payload = {
+    const payload: any = {
       username: formData.username,
       email: formData.email,
       clearanceLevel: Number(formData.clearanceLevel),
-      permissions: permissionsArray,
-      ...(editingId ? {} : { password: formData.password }),
+      permissions:
+        Number(formData.clearanceLevel) === 1 ? [] : formData.permissions,
     };
+    if (!editingId) payload.password = formData.password;
 
     try {
       const url = editingId
@@ -117,17 +141,10 @@ export default function StaffPage() {
           setStaff((prev) =>
             prev.map((s) => (s._id === editingId ? updatedStaff : s)),
           );
-          setEditingId(null);
         } else {
           setStaff((prev) => [...prev, updatedStaff]);
         }
-        setFormData({
-          username: "",
-          email: "",
-          password: "",
-          clearanceLevel: 1,
-          permissions: "",
-        });
+        resetForm();
       } else {
         const errorData = await res.json();
         alert(`Error: ${errorData.error || "Something went wrong"}`);
@@ -151,16 +168,10 @@ export default function StaffPage() {
       alert("This account is protected and cannot be deleted.");
       return;
     }
-    if (
-      !confirm(
-        `Are you sure you want to permanently delete user "${targetUsername}"?`,
-      )
-    )
-      return;
+    if (!confirm(`Delete user "${targetUsername}"?`)) return;
 
     const token = getToken();
     if (!token) return;
-
     try {
       const res = await fetch(`${API_URL}/api/staff/${id}`, {
         method: "DELETE",
@@ -169,20 +180,6 @@ export default function StaffPage() {
       if (res.ok) {
         setStaff((prev) => prev.filter((s) => s._id !== id));
         alert(`User "${targetUsername}" deleted.`);
-        const currentUser =
-          sessionStorage.getItem("user") || localStorage.getItem("user");
-        if (currentUser) {
-          try {
-            const parsedUser = JSON.parse(currentUser);
-            if (parsedUser.username === targetUsername) {
-              localStorage.removeItem("accessToken");
-              localStorage.removeItem("user");
-              sessionStorage.removeItem("accessToken");
-              sessionStorage.removeItem("user");
-              window.location.href = "/login";
-            }
-          } catch (e) {}
-        }
       } else {
         const errorData = await res.json();
         alert(`Error: ${errorData.error || "Failed to delete"}`);
@@ -204,18 +201,7 @@ export default function StaffPage() {
       email: staffMember.email,
       password: "",
       clearanceLevel: staffMember.clearanceLevel,
-      permissions: staffMember.permissions.join(", "),
-    });
-  };
-
-  const handleCancelEdit = () => {
-    setEditingId(null);
-    setFormData({
-      username: "",
-      email: "",
-      password: "",
-      clearanceLevel: 1,
-      permissions: "",
+      permissions: staffMember.permissions || [],
     });
   };
 
@@ -225,6 +211,7 @@ export default function StaffPage() {
         Loading staff panel...
       </div>
     );
+
   if (unauthorized) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -233,14 +220,15 @@ export default function StaffPage() {
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
             Access Denied
           </h2>
-          <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">
-            You do not possess the required credentials to access the internal
+          <p className="text-gray-500 dark:text-gray-400 text-sm">
+            You do not possess the required credentials to access the staff
             directory.
           </p>
         </div>
       </div>
     );
   }
+
   if (error) {
     return (
       <div className="py-12 text-center text-red-600 dark:text-red-400">
@@ -251,7 +239,7 @@ export default function StaffPage() {
             setError(null);
             fetchStaff();
           }}
-          className="mt-4 px-4 py-2 bg-[#d41b2b] hover:bg-[#b0101e] text-white rounded-lg transition"
+          className="mt-4 px-4 py-2 bg-[#d41b2b] hover:bg-[#b0101e] text-white rounded-lg"
         >
           Try Again
         </button>
@@ -272,7 +260,7 @@ export default function StaffPage() {
           <Lock className="h-4 w-4" />
           <span>
             Your clearance level (Level 3) restricts you from modifying staff
-            records. Contact an administrator.
+            records.
           </span>
         </div>
       )}
@@ -352,36 +340,52 @@ export default function StaffPage() {
               }
               className="w-full bg-gray-50 dark:bg-[#1a1a1a] border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white p-2.5 rounded-lg outline-none text-sm focus:border-[#d41b2b]"
             >
-              <option value={1}>1 (Admin)</option>
-              <option value={2}>2 (Manager)</option>
-              <option value={3}>3 (Staff)</option>
+              <option value={1}>1 (Admin — full access)</option>
+              <option value={2}>2 (Manager — set pages below)</option>
+              <option value={3}>3 (Staff — set pages below)</option>
             </select>
           </div>
-          <div className="md:col-span-2">
-            <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
-              Permissions (Comma separated)
-            </label>
-            <input
-              type="text"
-              value={formData.permissions}
-              onChange={(e) =>
-                setFormData({ ...formData, permissions: e.target.value })
-              }
-              placeholder="e.g. read, write, delete"
-              className="w-full bg-gray-50 dark:bg-[#1a1a1a] border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white p-2.5 rounded-lg outline-none text-sm focus:border-[#d41b2b]"
-            />
-          </div>
+
+          {formData.clearanceLevel !== 1 && (
+            <div className="md:col-span-2">
+              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">
+                Page Access
+              </label>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                {ALL_PAGES.map((page) => (
+                  <label
+                    key={page.key}
+                    className="flex items-center gap-2 cursor-pointer p-2.5 border border-gray-300 dark:border-white/20 rounded-lg bg-white dark:bg-black/40 hover:border-[#d41b2b] transition text-sm"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={formData.permissions.includes(page.key)}
+                      onChange={() => togglePermission(page.key)}
+                      className="h-4 w-4 text-[#d41b2b] focus:ring-[#d41b2b]"
+                    />
+                    <span className="text-gray-700 dark:text-gray-300">
+                      {page.label}
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <p className="text-[11px] text-gray-500 mt-2">
+                Admins (Level 1) automatically have access to every page.
+              </p>
+            </div>
+          )}
+
           <div className="md:col-span-2 pt-2 flex gap-3">
             <button
               type="submit"
-              className="bg-[#d41b2b] hover:bg-[#b0101e] text-white px-6 py-2.5 rounded-lg font-medium text-sm transition shadow-sm"
+              className="bg-[#d41b2b] hover:bg-[#b0101e] text-white px-6 py-2.5 rounded-lg font-medium text-sm transition"
             >
               {editingId ? "Update Staff" : "Create Staff"}
             </button>
             {editingId && (
               <button
                 type="button"
-                onClick={handleCancelEdit}
+                onClick={resetForm}
                 className="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-6 py-2.5 rounded-lg font-medium text-sm transition hover:bg-gray-300 dark:hover:bg-gray-600 flex items-center gap-2"
               >
                 <X className="h-4 w-4" /> Cancel
@@ -395,19 +399,19 @@ export default function StaffPage() {
         <table className="min-w-full divide-y divide-gray-200 dark:divide-white/10">
           <thead className="bg-gray-50 dark:bg-white/5">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                 Username
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                 Email
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                 Clearance
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                Permissions
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                Access
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                 Actions
               </th>
             </tr>
@@ -425,22 +429,24 @@ export default function StaffPage() {
             ) : (
               staff.map((s) => (
                 <tr key={s._id}>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">
+                  <td className="px-6 py-4 text-sm font-medium text-gray-900 dark:text-gray-100">
                     {s.username}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
                     {s.email}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
                     Level {s.clearanceLevel}
                   </td>
                   <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
-                    {s.permissions?.join(", ") || "None"}
+                    {s.clearanceLevel === 1
+                      ? "Full Access"
+                      : s.permissions?.join(", ") || "None"}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <td className="px-6 py-4 text-sm font-medium">
                     <button
                       onClick={() => handleEdit(s)}
-                      className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 mr-4"
+                      className="text-blue-600 hover:text-blue-800 dark:text-blue-400 mr-4 disabled:opacity-30"
                       disabled={s.isProtected || isRestricted}
                     >
                       <Pencil className="h-4 w-4 inline-block" />
@@ -449,7 +455,7 @@ export default function StaffPage() {
                       onClick={() =>
                         handleDelete(s._id, s.isProtected, s.username)
                       }
-                      className={`${s.isProtected || isRestricted ? "text-gray-400 cursor-not-allowed" : "text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"}`}
+                      className={`${s.isProtected || isRestricted ? "text-gray-400 cursor-not-allowed" : "text-red-600 hover:text-red-900 dark:text-red-400"}`}
                       disabled={s.isProtected || isRestricted}
                     >
                       <Trash2 className="h-4 w-4 inline-block" />

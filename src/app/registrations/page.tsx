@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
   User,
@@ -12,6 +12,8 @@ import {
   CreditCard,
   X,
   Save,
+  Download,
+  RefreshCw,
 } from "lucide-react";
 import { API_URL } from "@/lib/api";
 
@@ -33,6 +35,7 @@ interface Registration {
   passportPhoto: string;
   bodyPhoto: string;
   cv: string;
+  pdfPath?: string;
   paymentStatus: "paid" | "postponed";
   reviewedAt: string | null;
   createdAt: string;
@@ -45,9 +48,10 @@ export default function DashboardRegistrationsPage() {
   const [unauthorized, setUnauthorized] = useState(false);
   const [selectedReg, setSelectedReg] = useState<Registration | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
+  const fetchRegistrations = useCallback(async () => {
     const token =
       localStorage.getItem("accessToken") ||
       sessionStorage.getItem("accessToken");
@@ -56,34 +60,44 @@ export default function DashboardRegistrationsPage() {
       return;
     }
 
-    fetch(`${API_URL}/api/registrations`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then(async (res) => {
-        if (res.status === 403) {
-          setUnauthorized(true);
-          setLoading(false);
-          return;
-        }
-        if (res.status === 401) {
-          localStorage.removeItem("accessToken");
-          sessionStorage.removeItem("accessToken");
-          router.push("/login");
-          return;
-        }
-        if (!res.ok) throw new Error("Failed to load registrations");
-        return res.json();
-      })
-      .then((data) => {
-        if (data) setRegistrations(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error(err);
-        setError("Could not load registrations.");
-        setLoading(false);
+    try {
+      const res = await fetch(`${API_URL}/api/registrations`, {
+        headers: { Authorization: `Bearer ${token}` },
       });
+
+      if (res.status === 403) {
+        setUnauthorized(true);
+        setLoading(false);
+        return;
+      }
+      if (res.status === 401) {
+        localStorage.removeItem("accessToken");
+        sessionStorage.removeItem("accessToken");
+        router.push("/login");
+        return;
+      }
+      if (!res.ok) throw new Error("Failed to load registrations");
+
+      const data = await res.json();
+      setRegistrations(data);
+      setError(null);
+    } catch (err) {
+      console.error(err);
+      setError("Could not load registrations.");
+    } finally {
+      setLoading(false);
+    }
   }, [router]);
+
+  useEffect(() => {
+    fetchRegistrations();
+  }, [fetchRegistrations]);
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    await fetchRegistrations();
+    setIsRefreshing(false);
+  };
 
   const handleUpdateRegistration = async () => {
     if (!selectedReg) return;
@@ -165,11 +179,24 @@ export default function DashboardRegistrationsPage() {
             Click a registration to view full details.
           </p>
         </div>
-        <div className="flex items-center gap-2 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2 shadow-sm">
-          <User className="h-4 w-4 text-[#d41b2b]" />
-          <span className="text-sm text-gray-700 dark:text-gray-300 font-medium">
-            {registrations.length} Total
-          </span>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="inline-flex items-center gap-2 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2 shadow-sm text-sm text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-50 dark:hover:bg-white/10 transition disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
+            />
+            Refresh
+          </button>
+
+          <div className="flex items-center gap-2 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2 shadow-sm">
+            <User className="h-4 w-4 text-[#d41b2b]" />
+            <span className="text-sm text-gray-700 dark:text-gray-300 font-medium">
+              {registrations.length} Total
+            </span>
+          </div>
         </div>
       </div>
 
@@ -220,13 +247,26 @@ export default function DashboardRegistrationsPage() {
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 text-xs text-gray-400 whitespace-nowrap pt-1 md:pt-0">
-                  <Calendar className="h-3 w-3" />
-                  {new Date(reg.createdAt).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
+                <div className="flex flex-col items-end gap-2">
+                  <div className="flex items-center gap-1 text-xs text-gray-400 whitespace-nowrap pt-1 md:pt-0">
+                    <Calendar className="h-3 w-3" />
+                    {new Date(reg.createdAt).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </div>
+                  {reg.pdfPath && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        window.open(`${API_URL}/${reg.pdfPath}`, "_blank");
+                      }}
+                      className="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 flex items-center gap-1 font-medium"
+                    >
+                      <Download className="h-3 w-3" /> Download PDF
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -311,27 +351,40 @@ export default function DashboardRegistrationsPage() {
                 <span className="font-semibold text-gray-900 dark:text-white">
                   Files:
                 </span>
+
+                {/* ✅ FIXED: Directly from API (No split/pop needed since backend saves clean paths) */}
                 <a
-                  href={`${API_URL}${selectedReg.passportPhoto}`}
+                  href={`${API_URL}/${selectedReg.passportPhoto}`}
                   target="_blank"
                   className="text-[#d41b2b] hover:underline block"
                 >
                   View Passport
                 </a>
                 <a
-                  href={`${API_URL}${selectedReg.bodyPhoto}`}
+                  href={`${API_URL}/${selectedReg.bodyPhoto}`}
                   target="_blank"
                   className="text-[#d41b2b] hover:underline block"
                 >
                   View Body Photo
                 </a>
                 <a
-                  href={`${API_URL}${selectedReg.cv}`}
+                  href={`${API_URL}/${selectedReg.cv}`}
                   target="_blank"
                   className="text-[#d41b2b] hover:underline block"
                 >
                   View CV
                 </a>
+
+                {/* ✅ Download PDF */}
+                {selectedReg.pdfPath && (
+                  <a
+                    href={`${API_URL}/${selectedReg.pdfPath}`}
+                    target="_blank"
+                    className="text-blue-600 hover:underline block mt-1"
+                  >
+                    Download Registration PDF
+                  </a>
+                )}
               </div>
             </div>
             <div className="flex justify-end pt-4 border-t border-gray-200 dark:border-white/10">

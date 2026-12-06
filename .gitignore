@@ -40,3 +40,12 @@ yarn-error.log*
 *.tsbuildinfo
 # Do NOT ignore next-env.d.ts! Vercel needs it to compile.
 # next-env.d.ts
+
+.vscode
+.env
+.env.production
+.next.zip
+dashboard-next.zip
+/.next/
+/node_modules/
+.DS_Store

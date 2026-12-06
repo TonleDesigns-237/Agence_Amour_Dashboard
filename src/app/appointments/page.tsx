@@ -2,7 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Calendar, Plus, Trash2, Clock, ShieldAlert } from "lucide-react";
+import {
+  Calendar,
+  Plus,
+  Trash2,
+  Clock,
+  ShieldAlert,
+  User,
+  Mail,
+} from "lucide-react";
 import { API_URL } from "@/lib/api";
 
 interface Appointment {
@@ -17,26 +25,37 @@ interface Appointment {
   registration: { _id: string; name: string };
 }
 
+interface RegistrationOption {
+  _id: string;
+  name: string;
+  email: string;
+  phone: string;
+}
+
 export default function AppointmentsPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [registrations, setRegistrations] = useState<RegistrationOption[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [registrationId, setRegistrationId] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("10:00");
   const [notes, setNotes] = useState("");
+  const [notifyClient, setNotifyClient] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [unauthorized, setUnauthorized] = useState(false);
   const router = useRouter();
 
+  const getToken = () =>
+    localStorage.getItem("accessToken") ||
+    sessionStorage.getItem("accessToken");
+
   async function fetchAppointments() {
-    const token =
-      localStorage.getItem("accessToken") ||
-      sessionStorage.getItem("accessToken");
+    const token = getToken();
     if (!token) {
       router.push("/login");
       return;
     }
-
     try {
       const res = await fetch(`${API_URL}/api/appointments`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -60,46 +79,74 @@ export default function AppointmentsPage() {
     }
   }
 
+  async function fetchRegistrations() {
+    const token = getToken();
+    if (!token) return;
+    try {
+      const res = await fetch(`${API_URL}/api/registrations`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) setRegistrations(await res.json());
+    } catch (err) {
+      console.error("Failed to fetch registrations:", err);
+    }
+  }
+
   useEffect(() => {
     fetchAppointments();
+    fetchRegistrations();
   }, []);
+
+  function resetForm() {
+    setRegistrationId("");
+    setDate("");
+    setTime("10:00");
+    setNotes("");
+    setNotifyClient(true);
+  }
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
-    const token =
-      localStorage.getItem("accessToken") ||
-      sessionStorage.getItem("accessToken");
-    const res = await fetch(`${API_URL}/api/appointments`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        registrationId,
-        date: date || undefined,
-        time,
-        notes,
-      }),
-    });
+    setSubmitting(true);
+    const token = getToken();
 
-    if (res.ok) {
-      setShowForm(false);
-      setRegistrationId("");
-      setDate("");
-      setTime("10:00");
-      setNotes("");
-      await fetchAppointments();
-    } else {
-      alert("Failed to create appointment.");
+    try {
+      const res = await fetch(`${API_URL}/api/appointments`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          registrationId,
+          date: date || undefined,
+          time,
+          notes,
+          notifyClient,
+        }),
+      });
+
+      if (res.ok) {
+        setShowForm(false);
+        resetForm();
+        await fetchAppointments();
+      } else {
+        const errData = await res.json();
+        alert(
+          `Failed to create appointment: ${errData.error || "Unknown error"}`,
+        );
+      }
+    } catch (err) {
+      console.error("Network error creating appointment:", err);
+      alert("Network error while creating appointment.");
+    } finally {
+      setSubmitting(false);
     }
   }
 
   async function handleDelete(id: string) {
     if (!confirm("Are you sure you want to delete this appointment?")) return;
-    const token =
-      localStorage.getItem("accessToken") ||
-      sessionStorage.getItem("accessToken");
+    const token = getToken();
     await fetch(`${API_URL}/api/appointments/${id}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` },
@@ -113,6 +160,7 @@ export default function AppointmentsPage() {
         Loading appointments...
       </div>
     );
+
   if (unauthorized) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -142,7 +190,10 @@ export default function AppointmentsPage() {
           </p>
         </div>
         <button
-          onClick={() => setShowForm(!showForm)}
+          onClick={() => {
+            setShowForm(!showForm);
+            if (showForm) resetForm();
+          }}
           className="btn-preregister px-4 py-2 rounded flex items-center gap-2 bg-[#d41b2b] hover:bg-[#b0101e] transition text-white font-semibold shadow-sm text-sm"
         >
           <Plus className="h-4 w-4" /> {showForm ? "Cancel" : "New Appointment"}
@@ -154,18 +205,31 @@ export default function AppointmentsPage() {
           onSubmit={handleCreate}
           className="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl p-6 mb-8 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-4"
         >
-          <div className="space-y-1">
+          <div className="space-y-1 md:col-span-2">
             <label className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-              Registration ID <span className="text-[#d41b2b]">*</span>
+              Client <span className="text-[#d41b2b]">*</span>
             </label>
-            <input
+            <select
               value={registrationId}
               onChange={(e) => setRegistrationId(e.target.value)}
-              placeholder="Paste Registration ID here..."
-              className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/10 focus:border-[#d41b2b] p-2.5 rounded-lg outline-none text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-white/30 transition"
+              className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/10 focus:border-[#d41b2b] p-2.5 rounded-lg outline-none text-sm text-gray-900 dark:text-white transition"
               required
-            />
+            >
+              <option value="">Select a registered client...</option>
+              {registrations.map((reg) => (
+                <option key={reg._id} value={reg._id}>
+                  {reg.name} — {reg.email}
+                </option>
+              ))}
+            </select>
+            {registrations.length === 0 && (
+              <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+                No registrations found. Clients must pre-register before you can
+                schedule appointments.
+              </p>
+            )}
           </div>
+
           <div className="space-y-1">
             <label className="text-xs font-semibold uppercase tracking-wider text-gray-400">
               Date <span className="text-[#d41b2b]">*</span>
@@ -178,6 +242,7 @@ export default function AppointmentsPage() {
               required
             />
           </div>
+
           <div className="space-y-1">
             <label className="text-xs font-semibold uppercase tracking-wider text-gray-400">
               Time <span className="text-[#d41b2b]">*</span>
@@ -190,7 +255,8 @@ export default function AppointmentsPage() {
               required
             />
           </div>
-          <div className="space-y-1">
+
+          <div className="space-y-1 md:col-span-2">
             <label className="text-xs font-semibold uppercase tracking-wider text-gray-400">
               Notes
             </label>
@@ -201,11 +267,26 @@ export default function AppointmentsPage() {
               className="w-full bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/10 focus:border-[#d41b2b] p-2.5 rounded-lg outline-none text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-white/30 transition"
             />
           </div>
+
+          <label className="md:col-span-2 flex items-center gap-3 cursor-pointer p-3 border border-gray-200 dark:border-white/10 rounded-lg bg-white dark:bg-black/40 hover:border-[#d41b2b] transition">
+            <input
+              type="checkbox"
+              checked={notifyClient}
+              onChange={(e) => setNotifyClient(e.target.checked)}
+              className="h-4 w-4 text-[#d41b2b] focus:ring-[#d41b2b]"
+            />
+            <span className="text-sm text-gray-700 dark:text-gray-300 flex items-center gap-2">
+              <Mail className="h-4 w-4 text-[#d41b2b]" />
+              Send the client an appointment confirmation email
+            </span>
+          </label>
+
           <button
             type="submit"
-            className="btn-preregister col-span-1 md:col-span-2 py-2.5 rounded-lg font-medium text-sm transition shadow-sm bg-[#d41b2b] hover:bg-[#b0101e] text-white"
+            disabled={submitting}
+            className="btn-preregister col-span-1 md:col-span-2 py-2.5 rounded-lg font-medium text-sm transition shadow-sm bg-[#d41b2b] hover:bg-[#b0101e] text-white disabled:opacity-50"
           >
-            Create Appointment
+            {submitting ? "Creating..." : "Create Appointment"}
           </button>
         </form>
       )}
@@ -215,10 +296,10 @@ export default function AppointmentsPage() {
           <thead className="bg-gray-50 dark:bg-white/5">
             <tr>
               <th className="text-left p-4 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                Client Name
+                Client
               </th>
               <th className="text-left p-4 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                Date & Time
+                Date &amp; Time
               </th>
               <th className="text-left p-4 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                 Status
@@ -245,10 +326,12 @@ export default function AppointmentsPage() {
                   className="hover:bg-gray-50 dark:hover:bg-white/5 transition"
                 >
                   <td className="p-4">
-                    <div className="font-medium text-gray-900 dark:text-white">
+                    <div className="font-medium text-gray-900 dark:text-white flex items-center gap-1.5">
+                      <User className="h-3.5 w-3.5 text-gray-400" />
                       {apt.name}
                     </div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400">
+                    <div className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1.5 mt-0.5">
+                      <Mail className="h-3 w-3" />
                       {apt.email}
                     </div>
                   </td>

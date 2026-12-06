@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
   Mail,
   CheckCircle,
   AlertCircle,
-  Clock,
   User,
   Calendar,
   ShieldAlert,
   X,
+  Download,
+  RefreshCw,
 } from "lucide-react";
 import { API_URL } from "@/lib/api";
 
@@ -22,6 +23,7 @@ interface Contact {
   title: string;
   message: string;
   status: "unread" | "read";
+  pdfPath?: string;
   createdAt: string;
 }
 
@@ -31,9 +33,10 @@ export default function DashboardContactsPage() {
   const [error, setError] = useState<string | null>(null);
   const [unauthorized, setUnauthorized] = useState(false);
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
+  const fetchContacts = useCallback(async () => {
     const token =
       localStorage.getItem("accessToken") ||
       sessionStorage.getItem("accessToken");
@@ -42,34 +45,44 @@ export default function DashboardContactsPage() {
       return;
     }
 
-    fetch(`${API_URL}/api/contacts`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then(async (res) => {
-        if (res.status === 403) {
-          setUnauthorized(true);
-          setLoading(false);
-          return;
-        }
-        if (res.status === 401) {
-          localStorage.removeItem("accessToken");
-          sessionStorage.removeItem("accessToken");
-          router.push("/login");
-          return;
-        }
-        if (!res.ok) throw new Error("Failed to load messages");
-        return res.json();
-      })
-      .then((data) => {
-        if (data) setContacts(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Error fetching contacts:", err);
-        setError("Could not load contact messages.");
-        setLoading(false);
+    try {
+      const res = await fetch(`${API_URL}/api/contacts`, {
+        headers: { Authorization: `Bearer ${token}` },
       });
+
+      if (res.status === 403) {
+        setUnauthorized(true);
+        setLoading(false);
+        return;
+      }
+      if (res.status === 401) {
+        localStorage.removeItem("accessToken");
+        sessionStorage.removeItem("accessToken");
+        router.push("/login");
+        return;
+      }
+      if (!res.ok) throw new Error("Failed to load messages");
+
+      const data = await res.json();
+      setContacts(data);
+      setError(null);
+    } catch (err) {
+      console.error("Error fetching contacts:", err);
+      setError("Could not load contact messages.");
+    } finally {
+      setLoading(false);
+    }
   }, [router]);
+
+  useEffect(() => {
+    fetchContacts();
+  }, [fetchContacts]);
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    await fetchContacts();
+    setIsRefreshing(false);
+  };
 
   const markAsRead = async (id: string) => {
     const token =
@@ -91,6 +104,12 @@ export default function DashboardContactsPage() {
   const handleOpen = (contact: Contact) => {
     setSelectedContact(contact);
     if (contact.status === "unread") markAsRead(contact._id);
+  };
+
+  // ✅ ULTIMATE FIX: Always breaks down to the filename and uses the API domain
+  const getPdfDownloadUrl = (pdfPath: string) => {
+    const fileName = pdfPath.split("/").pop();
+    return `${API_URL}/uploads/pdfs/${fileName}`;
   };
 
   if (loading)
@@ -135,11 +154,24 @@ export default function DashboardContactsPage() {
             Click a message to view its full details.
           </p>
         </div>
-        <div className="flex items-center gap-2 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2 shadow-sm">
-          <Mail className="h-4 w-4 text-[#d41b2b]" />
-          <span className="text-sm text-gray-700 dark:text-gray-300 font-medium">
-            {unreadCount} Unread
-          </span>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="inline-flex items-center gap-2 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2 shadow-sm text-sm text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-50 dark:hover:bg-white/10 transition disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
+            />
+            Refresh
+          </button>
+
+          <div className="flex items-center gap-2 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2 shadow-sm">
+            <Mail className="h-4 w-4 text-[#d41b2b]" />
+            <span className="text-sm text-gray-700 dark:text-gray-300 font-medium">
+              {unreadCount} Unread
+            </span>
+          </div>
         </div>
       </div>
 
@@ -186,13 +218,29 @@ export default function DashboardContactsPage() {
                     {contact.message}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 text-xs text-gray-400 whitespace-nowrap pt-1 md:pt-0">
-                  <Calendar className="h-3 w-3" />
-                  {new Date(contact.createdAt).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
+                <div className="flex flex-col items-end gap-2">
+                  <div className="flex items-center gap-1 text-xs text-gray-400 whitespace-nowrap pt-1 md:pt-0">
+                    <Calendar className="h-3 w-3" />
+                    {new Date(contact.createdAt).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </div>
+                  {contact.pdfPath && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        window.open(
+                          getPdfDownloadUrl(contact.pdfPath!),
+                          "_blank",
+                        );
+                      }}
+                      className="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 flex items-center gap-1 font-medium"
+                    >
+                      <Download className="h-3 w-3" /> Download PDF
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -235,6 +283,18 @@ export default function DashboardContactsPage() {
             <div className="whitespace-pre-wrap text-gray-800 dark:text-gray-200 leading-relaxed">
               {selectedContact.message}
             </div>
+
+            {selectedContact.pdfPath && (
+              <div className="mt-6 pt-4 border-t border-gray-200 dark:border-white/10">
+                <a
+                  href={getPdfDownloadUrl(selectedContact.pdfPath)}
+                  target="_blank"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition"
+                >
+                  <Download className="h-4 w-4" /> Download PDF
+                </a>
+              </div>
+            )}
           </div>
         </div>
       )}
