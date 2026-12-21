@@ -38,6 +38,7 @@ interface Registration {
   pdfPath?: string;
   paymentStatus?: "paid" | "postponed";
   salespersonCode?: string;
+  customerCode?: string;
   salespersonName?: string;
   paymentProof?: string;
   reviewedAt: string | null;
@@ -247,7 +248,7 @@ export default function DashboardRegistrationsPage() {
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${reg.salespersonCode ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800" : "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800"}`}
                     >
                       <CreditCard className="h-3 w-3" />
-                      {reg.salespersonName ? `${reg.salespersonName} · ${reg.salespersonCode}` : "Unassigned"}
+                      {reg.customerCode ? `${reg.customerCode} · ${reg.salespersonName}` : reg.salespersonName ? `${reg.salespersonName} · ${reg.salespersonCode}` : "Unassigned"}
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 mt-2 text-sm text-gray-500 dark:text-gray-400">
@@ -334,6 +335,12 @@ export default function DashboardRegistrationsPage() {
                   Profession:
                 </span>{" "}
                 {selectedReg.profession}
+              </div>
+              <div>
+                <span className="font-semibold text-gray-900 dark:text-white">
+                  Customer Code:
+                </span>{" "}
+                {selectedReg.customerCode || "None"}
               </div>
               <div>
                 <span className="font-semibold text-gray-900 dark:text-white">

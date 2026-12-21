@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, Plus, ShieldAlert, Ticket } from "lucide-react";
+import { Copy, Plus, ShieldAlert, Ticket, Trash2 } from "lucide-react";
 import { API_URL } from "@/lib/api";
 
 interface SalespersonCode {
@@ -21,6 +21,8 @@ export default function SalesCodesPage() {
   const [error, setError] = useState("");
   const [unauthorized, setUnauthorized] = useState(false);
   const [copied, setCopied] = useState("");
+  const [deleting, setDeleting] = useState("");
+  const [confirming, setConfirming] = useState("");
   const router = useRouter();
 
   const token = () =>
@@ -75,6 +77,24 @@ export default function SalesCodesPage() {
     await navigator.clipboard.writeText(code);
     setCopied(code);
     setTimeout(() => setCopied(""), 2000);
+  };
+
+  const remove = async (item: SalespersonCode) => {
+    if (confirming !== item._id) { setConfirming(item._id); setError(`Click Confirm Delete for ${item.code}. If customers used it, it will be deactivated instead. Its number will never be reused.`); return; }
+    setConfirming("");
+    setDeleting(item._id); setError("");
+    try {
+      const res = await fetch(`${API_URL}/api/salesperson-codes/${item._id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token()}` },
+      });
+      const text = await res.text(); let data: any = {}; try { data = JSON.parse(text); } catch {}
+      if (!res.ok) throw new Error(data.error || "Failed to delete code.");
+      if (data.action === "deleted") setCodes((prev) => prev.filter((c) => c._id !== item._id));
+      else setCodes((prev) => prev.map((c) => c._id === item._id ? data.code : c));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete code.");
+    } finally { setDeleting(""); }
   };
 
   if (loading) return <div className="py-12 text-center text-gray-500">Loading salesperson codes...</div>;
@@ -149,6 +169,10 @@ export default function SalesCodesPage() {
                 <button onClick={() => copy(item.code)} className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 font-medium">
                   <Copy className="h-3.5 w-3.5" />
                   {copied === item.code ? "Copied" : "Copy"}
+                </button>
+                <button onClick={() => remove(item)} disabled={deleting === item._id} className="inline-flex items-center gap-1 text-sm text-red-600 hover:text-red-800 dark:text-red-400 font-medium disabled:opacity-50">
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {deleting === item._id ? "Deleting..." : confirming === item._id ? "Confirm Delete?" : "Delete"}
                 </button>
               </div>
             </div>
