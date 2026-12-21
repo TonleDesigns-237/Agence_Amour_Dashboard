@@ -12,6 +12,7 @@ import {
   Mail,
   UserCircle,
   Calendar, // <--- Added Import
+  Ticket,
   ArrowLeft,
 } from "lucide-react";
 import Link from "next/link";
@@ -152,6 +153,13 @@ export default function DashboardHeader() {
           >
             <UserCircle className="h-3.5 w-3.5" />
             Customers
+          </Link>
+          <Link
+            href="/sales-codes"
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase rounded-md transition-colors ${pathname.startsWith("/sales-codes") ? "bg-[#d41b2b]/10 text-[#d41b2b]" : "text-gray-500 dark:text-gray-400 hover:text-[#d41b2b]"}`}
+          >
+            <Ticket className="h-3.5 w-3.5" />
+            Sales Codes
           </Link>
           {/* ===== ADDED APPOINTMENTS LINK ===== */}
           <Link
