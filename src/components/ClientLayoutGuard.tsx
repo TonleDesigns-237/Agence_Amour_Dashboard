@@ -36,5 +36,9 @@ export default function ClientLayoutGuard({
   if (checking) return null;
   if (!isAuthenticated) return null;
 
-  return <>{children}</>;
+  return (
+    <div className={pathname === "/login" ? "w-full" : "w-full md:w-[80%] md:ml-[20%]"}>
+      {children}
+    </div>
+  );
 }

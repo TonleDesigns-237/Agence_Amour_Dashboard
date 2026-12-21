@@ -51,7 +51,7 @@ export default function RootLayout({
               `w-full` fills the rest.
               ============================================
             */}
-            <main className="w-full flex-1 flex flex-col max-w-7xl mx-auto px-8">
+            <main className="w-full flex-1 flex flex-col px-8">
               {children}
             </main>
           </ClientLayoutGuard>

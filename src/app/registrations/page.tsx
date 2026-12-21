@@ -36,7 +36,10 @@ interface Registration {
   bodyPhoto: string;
   cv: string;
   pdfPath?: string;
-  paymentStatus: "paid" | "postponed";
+  paymentStatus?: "paid" | "postponed";
+  salespersonCode?: string;
+  salespersonName?: string;
+  paymentProof?: string;
   reviewedAt: string | null;
   createdAt: string;
 }
@@ -139,6 +142,21 @@ export default function DashboardRegistrationsPage() {
     }
   };
 
+
+  const openPaymentProof = async (reg: Registration) => {
+    const token =
+      localStorage.getItem("accessToken") ||
+      sessionStorage.getItem("accessToken");
+    const res = await fetch(
+      `${API_URL}/api/registrations/${reg._id}/payment-proof`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    if (!res.ok) { alert("Could not load payment proof."); return; }
+    const url = URL.createObjectURL(await res.blob());
+    window.open(url, "_blank");
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  };
+
   if (loading)
     return (
       <div className="py-12 text-center text-gray-500 dark:text-gray-400">
@@ -173,7 +191,7 @@ export default function DashboardRegistrationsPage() {
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            New Registrations
+            Customers
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
             Click a registration to view full details.
@@ -226,10 +244,10 @@ export default function DashboardRegistrationsPage() {
                       {reg.name}
                     </h3>
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${reg.paymentStatus === "paid" ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800" : "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800"}`}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${reg.salespersonCode ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800" : "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800"}`}
                     >
                       <CreditCard className="h-3 w-3" />
-                      {reg.paymentStatus === "paid" ? "Paid" : "Postponed"}
+                      {reg.salespersonName ? `${reg.salespersonName} · ${reg.salespersonCode}` : "Unassigned"}
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 mt-2 text-sm text-gray-500 dark:text-gray-400">
@@ -319,21 +337,20 @@ export default function DashboardRegistrationsPage() {
               </div>
               <div>
                 <span className="font-semibold text-gray-900 dark:text-white">
-                  Payment Status:
-                </span>
-                <select
-                  value={selectedReg.paymentStatus}
-                  onChange={(e) =>
-                    setSelectedReg({
-                      ...selectedReg,
-                      paymentStatus: e.target.value as "paid" | "postponed",
-                    })
-                  }
-                  className="ml-2 bg-gray-100 dark:bg-black/40 border border-gray-300 dark:border-white/20 rounded px-2 py-1 outline-none"
-                >
-                  <option value="postponed">Postponed</option>
-                  <option value="paid">Paid</option>
-                </select>
+                  Salesperson:
+                </span>{" "}
+                {selectedReg.salespersonName || "Unassigned"}
+                {selectedReg.salespersonCode ? ` (${selectedReg.salespersonCode})` : ""}
+              </div>
+              <div>
+                <span className="font-semibold text-gray-900 dark:text-white">
+                  Payment Proof:
+                </span>{" "}
+                {selectedReg.paymentProof ? (
+                  <button onClick={() => openPaymentProof(selectedReg)} className="text-[#d41b2b] hover:underline font-medium">
+                    View Payment Proof
+                  </button>
+                ) : "None"}
               </div>
               <div className="md:col-span-2">
                 <span className="font-semibold text-gray-900 dark:text-white">

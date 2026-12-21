@@ -97,8 +97,8 @@ export default function DashboardHeader() {
   // ==============================================
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white/80 dark:bg-[#0a0a0a]/80 backdrop-blur-md border-b border-gray-200/50 dark:border-white/10 px-4 sm:px-6 py-3 flex items-center justify-between h-18">
-      <div className="flex items-center gap-6">
+    <header className="sticky top-0 z-50 w-full md:fixed md:left-0 md:top-0 md:w-[20%] md:h-screen bg-white/80 dark:bg-[#0a0a0a]/80 backdrop-blur-md border-b md:border-b-0 md:border-r border-gray-200/50 dark:border-white/10 px-4 sm:px-6 py-3 md:py-6 flex md:flex-col items-center md:items-stretch justify-between gap-6">
+      <div className="flex md:flex-col items-center md:items-stretch gap-6">
         <Link href="/" className="flex flex-col items-start gap-0 group">
           <h1 className="font-heading font-bold text-xl leading-tight flex items-center gap-1.5">
             <Heart className="h-5 w-5 text-brand-red" />
@@ -110,7 +110,7 @@ export default function DashboardHeader() {
           </p>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-1">
+        <nav className="hidden md:flex md:flex-col items-stretch gap-1">
           <Link
             href="/"
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase rounded-md transition-colors ${pathname === "/" ? "bg-[#d41b2b]/10 text-[#d41b2b]" : "text-gray-500 dark:text-gray-400 hover:text-[#d41b2b]"}`}
@@ -151,7 +151,7 @@ export default function DashboardHeader() {
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase rounded-md transition-colors ${pathname.startsWith("/registrations") ? "bg-[#d41b2b]/10 text-[#d41b2b]" : "text-gray-500 dark:text-gray-400 hover:text-[#d41b2b]"}`}
           >
             <UserCircle className="h-3.5 w-3.5" />
-            Registrations
+            Customers
           </Link>
           {/* ===== ADDED APPOINTMENTS LINK ===== */}
           <Link
