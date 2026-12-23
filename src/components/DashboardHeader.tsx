@@ -40,7 +40,7 @@ export default function DashboardHeader() {
     }
 
     const apiBaseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+      process.env.NEXT_PUBLIC_API_URL || "https://api.love-agency.com";
     fetch(`${apiBaseUrl}/api/auth/me`, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -72,7 +72,7 @@ export default function DashboardHeader() {
     localStorage.removeItem("accessToken");
 
     const apiBaseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+      process.env.NEXT_PUBLIC_API_URL || "https://api.love-agency.com";
     try {
       await fetch(`${apiBaseUrl}/api/auth/logout`, {
         method: "POST",

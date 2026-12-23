@@ -20,7 +20,7 @@ const notoSans = Noto_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("http://localhost:3001"),
+  metadataBase: new URL("https://dashboard.love-agency.com"),
   title: {
     template: "%s | Agence Amour",
     default: "Agence Amour - Staff Portal",
