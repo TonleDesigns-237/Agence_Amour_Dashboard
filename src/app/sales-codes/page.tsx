@@ -23,6 +23,9 @@ export default function SalesCodesPage() {
   const [copied, setCopied] = useState("");
   const [deleting, setDeleting] = useState("");
   const [confirming, setConfirming] = useState("");
+  const [resetText, setResetText] = useState("");
+  const [resetting, setResetting] = useState(false);
+  const [notice, setNotice] = useState("");
   const router = useRouter();
 
   const token = () =>
@@ -97,6 +100,24 @@ export default function SalesCodesPage() {
     } finally { setDeleting(""); }
   };
 
+  const cleanSlate = async () => {
+    if (resetText !== "DELETE ALL TEST DATA") return;
+    setResetting(true); setError(""); setNotice("");
+    try {
+      const res = await fetch(`${API_URL}/api/admin/clean-slate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token()}` },
+        body: JSON.stringify({ confirm: resetText }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Clean slate failed.");
+      setCodes([]); setResetText("");
+      setNotice(`Clean slate done. Deleted ${data.deleted.salespersonCodes} salesperson codes. Registrations kept. Next code: AMOR-0000.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Clean slate failed.");
+    } finally { setResetting(false); }
+  };
+
   if (loading) return <div className="py-12 text-center text-gray-500">Loading salesperson codes...</div>;
 
   if (unauthorized) {
@@ -120,6 +141,9 @@ export default function SalesCodesPage() {
         Create a code for each salesperson. Customers must enter it on signup.
       </p>
 
+      {notice && (
+        <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-xl text-green-700 dark:text-green-400 text-sm">{notice}</div>
+      )}
       {error && (
         <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-xl text-red-600 dark:text-red-400 text-sm">
           {error}
@@ -179,6 +203,16 @@ export default function SalesCodesPage() {
           ))}
         </div>
       )}
+      <div className="mt-10 bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-800 rounded-xl p-6">
+        <h2 className="font-bold text-red-700 dark:text-red-400">Danger Zone: Full Clean Slate</h2>
+        <p className="text-sm text-red-600 dark:text-red-300 mt-1 mb-4">Deletes ALL salesperson codes and resets salesperson counter to AMOR-0000. Registrations, appointments, staff and articles are kept. Type DELETE ALL TEST DATA to enable.</p>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <input type="text" value={resetText} onChange={(e) => setResetText(e.target.value)} placeholder="DELETE ALL TEST DATA" className="flex-1 bg-white dark:bg-black/40 border border-red-300 dark:border-red-800 rounded-xl px-4 py-3 text-sm outline-none text-gray-900 dark:text-white" />
+          <button onClick={cleanSlate} disabled={resetting || resetText !== "DELETE ALL TEST DATA"} className="bg-red-700 hover:bg-red-800 text-white px-6 py-3 rounded-xl font-medium text-sm transition disabled:opacity-40">
+            {resetting ? "Deleting..." : "Delete All Test Data"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
